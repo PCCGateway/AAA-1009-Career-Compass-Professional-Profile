@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Career Compass interactive O*NET assessment note catcher and personal career profile builder." />
+  <title>Career Compass | Personal Career Profile</title>
+  <style>
+    :root {
+      --navy: #17324d;
+      --blue: #2c6e9b;
+      --teal: #2a8c82;
+      --gold: #f1b94a;
+      --cream: #f7f4ec;
+      --white: #ffffff;
+      --ink: #23313f;
+      --muted: #647487;
+      --success: #27845c;
+      --danger: #b34747;
+      --border: #d8e0e7;
+      --shadow: 0 10px 30px rgba(23, 50, 77, 0.12);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #eef5f8 0%, #f9fbfc 55%, #eef4f2 100%);
+      line-height: 1.55;
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .hero {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(241,185,74,.28), transparent 24%),
+        linear-gradient(135deg, var(--navy), var(--blue));
+      color: white;
+      padding: 54px 20px 40px;
+    }
+
+    .hero-inner, .layout, .footer-inner {
+      width: min(1180px, 94%);
+      margin: auto;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.14);
+      font-size: .82rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 5vw, 4rem);
+      margin: 14px 0 10px;
+      line-height: 1.05;
+    }
+
+    .hero p {
+      max-width: 760px;
+      font-size: 1.08rem;
+      color: rgba(255,255,255,.9);
+      margin: 0;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-weight: 700;
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--gold); color: #29313a; }
+    .btn-secondary { background: white; color: var(--navy); }
+    .btn-outline { background: transparent; color: var(--navy); border: 1px solid var(--border); }
+    .btn-teal { background: var(--teal); color: white; }
+    .btn-danger { background: #fff1f1; color: var(--danger); border: 1px solid #edcaca; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 24px;
+      padding: 28px 0 50px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .progress-wrap {
+      margin-bottom: 18px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: .88rem;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    .progress {
+      height: 10px;
+      border-radius: 999px;
+      background: #e8edf1;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), var(--gold));
+      transition: width .3s ease;
+    }
+
+    .nav-list {
+      display: grid;
+      gap: 7px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: .92rem;
+    }
+
+    .nav-link:hover, .nav-link.active { background: #eef6f8; color: var(--blue); }
+    .nav-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #eaf0f4;
+      display: inline-grid;
+      place-items: center;
+      font-size: .78rem;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    main { min-width: 0; }
+
+    .section-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px;
+      margin-bottom: 22px;
+      scroll-margin-top: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .section-kicker {
+      font-size: .78rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--teal);
+    }
+
+    h2 {
+      margin: 3px 0 6px;
+      color: var(--navy);
+      font-size: clamp(1.45rem, 3vw, 2rem);
+    }
+
+    h3 { color: var(--navy); margin: 20px 0 8px; }
+    .muted { color: var(--muted); }
+    .small { font-size: .88rem; }
+
+    .callout {
+      background: #f5faf9;
+      border-left: 5px solid var(--teal);
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .grid-2, .grid-3 {
+      display: grid;
+      gap: 16px;
+    }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .field { margin-bottom: 15px; }
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 7px;
+      color: #2f4050;
+    }
+    .hint {
+      display: block;
+      color: var(--muted);
+      font-size: .84rem;
+      font-weight: 400;
+      margin-top: 3px;
+    }
+
+    input[type="text"], input[type="url"], input[type="number"], textarea, select {
+      width: 100%;
+      border: 1px solid #cbd6de;
+      border-radius: 11px;
+      padding: 11px 12px;
+      background: #fbfdfe;
+      color: var(--ink);
+      outline: none;
+    }
+
+    textarea { min-height: 108px; resize: vertical; }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(44,110,155,.12);
+      background: white;
+    }
+
+    .interest-grid, .value-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .mini-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fbfdfe;
+    }
+
+    .mini-card strong { color: var(--navy); }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pill {
+      background: #eef4f7;
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: .84rem;
+      font-weight: 700;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .checkline {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fbfdfe;
+    }
+
+    .checkline input { margin-top: 4px; }
+
+    .repeatable {
+      display: grid;
+      gap: 10px;
+    }
+
+    .repeat-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: start;
+    }
+
+    .summary-panel {
+      background: #f9fbfc;
+      border: 1px dashed #a9bac6;
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .summary-section {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 12px;
+      page-break-inside: avoid;
+    }
+
+    .summary-section h3 { margin-top: 0; }
+    .summary-list { margin: 6px 0 0 20px; }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .status {
+      margin-top: 10px;
+      min-height: 24px;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    footer {
+      padding: 25px 0 40px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .print-only { display: none; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .nav-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .interest-grid, .value-grid, .grid-3 { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 620px) {
+      .grid-2, .grid-3, .interest-grid, .value-grid { grid-template-columns: 1fr; }
+      .nav-list { grid-template-columns: 1fr; }
+      .section-card { padding: 19px; }
+      .hero { padding-top: 38px; }
+    }
+
+    @media print {
+      body { background: white; }
+      .hero, .sidebar, .no-print, footer { display: none !important; }
+      .layout { display: block; width: 100%; padding: 0; }
+      .section-card { display: none; box-shadow: none; border: none; }
+      #summary { display: block; padding: 0; margin: 0; }
+      #summary .section-head, #summary .action-bar, #summary .status { display: none; }
+      .summary-panel { border: none; padding: 0; }
+      .print-only { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="eyebrow">Interactive Career Exploration</span>
+      <h1>Career Compass</h1>
+      <p>Complete your O*NET assessments, record what you learn about yourself, explore a career match, and create a downloadable personal career profile.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#student-info">Start My Profile</a>
+        <button class="btn btn-secondary" type="button" id="loadBtn">Load Saved Work</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar no-print">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Completion</span><span id="progressText">0%</span>
+        </div>
+        <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+      </div>
+      <nav class="nav-list">
+        <a class="nav-link" href="#student-info"><span class="nav-num">1</span>Student Profile</a>
+        <a class="nav-link" href="#interest"><span class="nav-num">2</span>Interest Profiler</a>
+        <a class="nav-link" href="#skills"><span class="nav-num">3</span>Skills Matcher</a>
+        <a class="nav-link" href="#values"><span class="nav-num">4</span>Work Values</a>
+        <a class="nav-link" href="#career"><span class="nav-num">5</span>Career Match</a>
+        <a class="nav-link" href="#environment"><span class="nav-num">6</span>Work Environment</a>
+        <a class="nav-link" href="#growth"><span class="nav-num">7</span>Growth Plan</a>
+        <a class="nav-link" href="#reflection"><span class="nav-num">8</span>Reflection</a>
+        <a class="nav-link" href="#summary"><span class="nav-num">9</span>Final Summary</a>
+      </nav>
+    </aside>
+
+    <main>
+      <form id="careerForm" autocomplete="off">
+        <section class="section-card" id="student-info">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">Section 1</div>
+              <h2>Student Profile</h2>
+              <p class="muted">Begin by identifying who you are and what you hope to learn from this activity.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="studentName">Name</label>
+              <input id="studentName" name="studentName" type="text" data-track placeholder="Your name" />
+            </div>
+            <div class="field">
+              <label for="className">Class or Section</label>
+              <input id="className" name="className" type="text" data-track placeholder="Course name or section" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="dateCompleted">Date</label>
+              <input id="dateCompleted" name="dateCompleted" type="text" data-track placeholder="Month Day, Year" />
+            </div>
+            <div class="field">
+              <label for="careerGoal">Current career goal <span class="hint">It is okay to write “undecided.”</span></label>
+              <input id="careerGoal" name="careerGoal" type="text" data-track placeholder="Career, pathway, or undecided" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="startingThoughts">Before taking the assessments, what did you already know or believe about your career interests?</label>
+            <textarea id="startingThoughts" name="startingThoughts" data-track placeholder="Describe your starting point."></textarea>
+          </div>
+        </section>
+
+        <section class="section-card" id="interest">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">Section 2</div>
+              <h2>O*NET Interest Profiler</h2>
+              <p class="muted">Record your top interest areas and explain how they connect to your experiences.</p>
+            </div>
+          </div>
+
+          <div class="callout">
+            Complete the O*NET Interest Profiler in a separate browser tab. Think about how much you would enjoy each activity if it were part of your job. Then return here and record your results.
+          </div>
+
+          <div class="interest-grid">
+            <div class="mini-card"><strong>Realistic</strong><p class="small muted">Hands-on work, tools, equipment, building, nature, or physical activity.</p></div>
+            <div class="mini-card"><strong>Investigative</strong><p class="small muted">Research, math, science, analysis, observation, or problem solving.</p></div>
+            <div class="mini-card"><strong>Artistic</strong><p class="small muted">Creativity, design, writing, music, performance, or original ideas.</p></div>
+            <div class="mini-card"><strong>Social</strong><p class="small muted">Teaching, counseling, helping, serving, or working with people.</p></div>
+            <div class="mini-card"><strong>Enterprising</strong><p class="small muted">Leadership, sales, persuasion, decision-making, business, or competition.</p></div>
+            <div class="mini-card"><strong>Conventional</strong><p class="small muted">Organization, planning, systems, data, details, and meeting deadlines.</p></div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="interest1">Top Interest #1</label>
+              <select id="interest1" name="interest1" data-track>
+                <option value="">Select one</option>
+                <option>Realistic</option><option>Investigative</option><option>Artistic</option>
+                <option>Social</option><option>Enterprising</option><option>Conventional</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="interest2">Top Interest #2</label>
+              <select id="interest2" name="interest2" data-track>
+                <option value="">Select one</option>
+                <option>Realistic</option><option>Investigative</option><option>Artistic</option>
+                <option>Social</option><option>Enterprising</option><option>Conventional</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="interest3">Top Interest #3</label>
+              <select id="interest3" name="interest3" data-track>
+                <option value="">Select one</option>
+                <option>Realistic</option><option>Investigative</option><option>Artistic</option>
+                <option>Social</option><option>Enterprising</option><option>Conventional</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="interestCode">Three-letter interest code</label>
+            <input id="interestCode" name="interestCode" type="text" maxlength="3" data-track placeholder="Example: SIA" />
+          </div>
+
+          <div class="field">
+            <label for="interestEvidence">Give examples from school, work, hobbies, family responsibilities, or life that support these results.</label>
+            <textarea id="interestEvidence" name="interestEvidence" data-track placeholder="For example: I enjoy helping classmates, organizing projects, repairing things, creating art, or researching topics."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="interestReaction">What result felt most accurate? Did anything surprise you?</label>
+            <textarea id="interestReaction" name="interestReaction" data-track></textarea>
+          </div>
+
+          <div class="field">
+            <label for="interestCareers">Careers suggested by the Interest Profiler</label>
+            <textarea id="interestCareers" name="interestCareers" data-track placeholder="List at least three suggested careers."></textarea>
+          </div>
+        </section>
+
+        <section class="section-card" id="skills">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">Section 3</div>
+              <h2>Skills Matcher</h2>
+              <p class="muted">Identify the abilities you already use and the skills you want to strengthen.</p>
+            </div>
+          </div>
+
+          <div class="callout">
+            Complete the Skills Matcher and rate your current ability in each area honestly. Your results can help you explain what you can contribute to a workplace.
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="technicalSkills">Top technical skills <span class="hint">Skills used to complete specific tasks.</span></label>
+              <textarea id="technicalSkills" name="technicalSkills" data-track placeholder="Examples: writing, bookkeeping, coding, cooking, graphic design, equipment operation"></textarea>
+            </div>
+            <div class="field">
+              <label for="softSkills">Top soft skills <span class="hint">Skills that apply across many jobs.</span></label>
+              <textarea id="softSkills" name="softSkills" data-track placeholder="Examples: communication, reliability, teamwork, organization, problem solving"></textarea>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="skillSources">Where did you develop these skills?</label>
+            <textarea id="skillSources" name="skillSources" data-track placeholder="Consider classes, jobs, volunteer work, sports, hobbies, caregiving, and everyday responsibilities."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="skillPride">Which skill are you most proud of, and how have you used it?</label>
+            <textarea id="skillPride" name="skillPride" data-track></textarea>
+          </div>
+
+          <div class="field">
+            <label for="skillCareers">Careers suggested by the Skills Matcher</label>
+            <textarea id="skillCareers" name="skillCareers" data-track placeholder="List at least three suggested careers."></textarea>
+          </div>
+        </section>
+
+        <section class="section-card" id="values">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">Section 4</div>
+              <h2>Work Values Matcher</h2>
+              <p class="muted">Explore what gives work meaning and what conditions help you stay motivated.</p>
+            </div>
+          </div>
+
+          <div class="value-grid">
+            <div class="mini-card"><strong>Achievement</strong><p class="small muted">Using your abilities and gaining a sense of accomplishment.</p></div>
+            <div class="mini-card"><strong>Independence</strong><p class="small muted">Using initiative and making decisions on your own.</p></div>
+            <div class="mini-card"><strong>Recognition</strong><p class="small muted">Advancement, prestige, leadership, and being acknowledged.</p></div>
+            <div class="mini-card"><strong>Relationships</strong><p class="small muted">Helping others, ethical work, and friendly cooperation.</p></div>
+            <div class="mini-card"><strong>Support</strong><p class="small muted">Fair, trustworthy, and considerate management.</p></div>
+            <div class="mini-card"><strong>Working Conditions</strong><p class="small muted">Security, fair pay, variety, activity, or preferred independence.</p></div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="value1">Top Value #1</label>
+              <select id="value1" name="value1" data-track>
+                <option value="">Select one</option>
+                <option>Achievement</option><option>Independence</option><option>Recognition</option>
+                <option>Relationships</option><option>Support</option><option>Working Conditions</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="value2">Top Value #2</label>
+              <select id="value2" name="value2" data-track>
+                <option value="">Select one</option>
+                <option>Achievement</option><option>Independence</option><option>Recognition</option>
+                <option>Relationships</option><option>Support</option><option>Working Conditions</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="value3">Top Value #3</label>
+              <select id="value3" name="value3" data-track>
+                <option value="">Select one</option>
+                <option>Achievement</option><option>Independence</option><option>Recognition</option>
+                <option>Relationships</option><option>Support</option><option>Working Conditions</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="valuesWhy">Why are these values important to you?</label>
+            <textarea id="valuesWhy" name="valuesWhy" data-track></textarea>
+          </div>
+
+          <div class="field">
+            <label for="valuesConflict">How might you feel or respond if a workplace did not match your values?</label>
+            <textarea id="valuesConflict" name="valuesConflict" data-track></textarea>
+          </div>
+        </section>
+
+        <section class="section-card" id="career">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">Section 5</div>
+              <h2>Choose and Research a Career</h2>
+              <p class="muted">Choose one career that appears in your results or strongly matches your interests.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="careerTitle">Career title</label>
+              <input id="careerTitle" name="careerTitle" type="text" data-track />
+            </div>
+            <div class="field">
+              <label for="careerSource">Career information source</label>
+              <input id="careerSource" name="careerSource" type="url" data-track placeholder="Paste a career information link" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="careerDescription">What does a person in this career do?</label>
+            <textarea id="careerDescription" name="careerDescription" data-track></textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="educationRequired">Education, training, or certification required</label>
+              <textarea id="educationRequired" name="educationRequired" data-track></textarea>
+            </div>
+            <div class="field">
+              <label for="salaryOutlook">Salary range and employment outlook</label>
+              <textarea id="salaryOutlook" name="salaryOutlook" data-track placeholder="Record the salary information and whether demand is growing, stable, or declining."></textarea>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="careerTasks">Typical tasks and responsibilities</label>
+            <textarea id="careerTasks" name="careerTasks" data-track></textarea>
+          </div>
+
+          <div class="field">
+            <label for="careerFit">Explain how this career matches your interests, skills, and work values.</label>
+            <textarea id="careerFit" name="careerFit" data-track></textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="careerExcitement">What excites you about this career?</label>
+              <textarea id="careerExcitement" name="careerExcitement" data-track></textarea>
+            </div>
+            <div class="field">
+              <label for="careerConcern">What questions or concerns do you still have?</label>
+              <textarea id="careerConcern" name="careerConcern" data-track></textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card" id="environment">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">Section 6</div>
+              <h2>My Ideal Work Environment</h2>
+              <p class="muted">Choose the conditions that would help you do your best work.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="checklist">
+              <label class="checkline"><input type="checkbox" name="env" value="Team-based work" data-track /> Team-based work</label>
+              <label class="checkline"><input type="checkbox" name="env" value="Independent work" data-track /> Independent work</label>
+              <label class="checkline"><input type="checkbox" name="env" value="Structured schedule" data-track /> Structured schedule</label>
+              <label class="checkline"><input type="checkbox" name="env" value="Flexible schedule" data-track /> Flexible schedule</label>
+              <label class="checkline"><input type="checkbox" name="env" value="Fast-paced environment" data-track /> Fast-paced environment</label>
+            </div>
+            <div class="checklist">
+              <label class="checkline"><input type="checkbox" name="env" value="Calm and predictable environment" data-track /> Calm and predictable environment</label>
+              <label class="checkline"><input type="checkbox" name="env" value="Helping people directly" data-track /> Helping people directly</label>
+              <label class="checkline"><input type="checkbox" name="env" value="Leadership opportunities" data-track /> Leadership opportunities</label>
+              <label class="checkline"><input type="checkbox" name="env" value="Creative freedom" data-track /> Creative freedom</label>
+              <label class="checkline"><input type="checkbox" name="env" value="Hands-on or outdoor work" data-track /> Hands-on or outdoor work</label>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:16px">
+            <label for="environmentExplain">Describe the work setting where you believe you would thrive.</label>
+            <textarea id="environmentExplain" name="environmentExplain" data-track></textarea>
+          </div>
+        </section>
+
+        <section class="section-card" id="growth">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">Section 7</div>
+              <h2>Growth Plan and SMART Goal</h2>
+              <p class="muted">Turn your self-knowledge into a realistic plan.</p>
+            </div>
+          </div>
+
+          <h3>Growth Area 1</h3>
+          <div class="grid-3">
+            <div class="field"><label for="growthSkill1">Skill to improve</label><input id="growthSkill1" name="growthSkill1" type="text" data-track /></div>
+            <div class="field"><label for="growthWhy1">Why it matters</label><textarea id="growthWhy1" name="growthWhy1" data-track></textarea></div>
+            <div class="field"><label for="growthAction1">Action step</label><textarea id="growthAction1" name="growthAction1" data-track></textarea></div>
+          </div>
+
+          <h3>Growth Area 2</h3>
+          <div class="grid-3">
+            <div class="field"><label for="growthSkill2">Skill to improve</label><input id="growthSkill2" name="growthSkill2" type="text" data-track /></div>
+            <div class="field"><label for="growthWhy2">Why it matters</label><textarea id="growthWhy2" name="growthWhy2" data-track></textarea></div>
+            <div class="field"><label for="growthAction2">Action step</label><textarea id="growthAction2" name="growthAction2" data-track></textarea></div>
+          </div>
+
+          <h3>Growth Area 3</h3>
+          <div class="grid-3">
+            <div class="field"><label for="growthSkill3">Skill to improve</label><input id="growthSkill3" name="growthSkill3" type="text" data-track /></div>
+            <div class="field"><label for="growthWhy3">Why it matters</label><textarea id="growthWhy3" name="growthWhy3" data-track></textarea></div>
+            <div class="field"><label for="growthAction3">Action step</label><textarea id="growthAction3" name="growthAction3" data-track></textarea></div>
+          </div>
+
+          <div class="field">
+            <label for="smartGoal">Write one SMART career goal.</label>
+            <textarea id="smartGoal" name="smartGoal" data-track placeholder="Make it specific, measurable, achievable, relevant, and time-bound."></textarea>
+          </div>
+        </section>
+
+        <section class="section-card" id="reflection">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">Section 8</div>
+              <h2>Final Reflection</h2>
+              <p class="muted">Explain what you learned and how you can use it.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="learnedSelf">What did you learn about yourself?</label>
+            <textarea id="learnedSelf" name="learnedSelf" data-track></textarea>
+          </div>
+          <div class="field">
+            <label for="mostHelpful">Which assessment was most helpful, and why?</label>
+            <textarea id="mostHelpful" name="mostHelpful" data-track></textarea>
+          </div>
+          <div class="field">
+            <label for="successStrengths">Which strengths will help you succeed in school, work, or training?</label>
+            <textarea id="successStrengths" name="successStrengths" data-track></textarea>
+          </div>
+          <div class="field">
+            <label for="futureExploration">What will you do next to explore this career or other options?</label>
+            <textarea id="futureExploration" name="futureExploration" data-track></textarea>
+          </div>
+        </section>
+      </form>
+
+      <section class="section-card" id="summary">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Section 9</div>
+            <h2>Personal Career Profile Summary</h2>
+            <p class="muted">Generate your completed profile, review it, and download it as a PDF.</p>
+          </div>
+        </div>
+
+        <div class="print-only">
+          <h1 style="color:#17324d;font-size:28px;">Career Compass: Personal Career Profile</h1>
+        </div>
+
+        <div class="summary-panel" id="summaryContent">
+          <p class="muted">Your summary will appear here after you select <strong>Generate Summary</strong>.</p>
+        </div>
+
+        <div class="action-bar no-print">
+          <button class="btn btn-teal" type="button" id="generateBtn">Generate Summary</button>
+          <button class="btn btn-primary" type="button" id="pdfBtn">Download PDF</button>
+          <button class="btn btn-outline" type="button" id="saveBtn">Save Progress</button>
+          <button class="btn btn-danger" type="button" id="resetBtn">Reset Activity</button>
+        </div>
+        <div class="status no-print" id="statusMessage" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      Career Compass stores work only in the current browser unless the student downloads the finished profile.
+    </div>
+  </footer>
+
+  <script>
+    const form = document.getElementById('careerForm');
+    const summaryContent = document.getElementById('summaryContent');
+    const statusMessage = document.getElementById('statusMessage');
+    const STORAGE_KEY = 'careerCompassStudentProfileV1';
+
+    function val(id) {
+      return (document.getElementById(id)?.value || '').trim();
+    }
+
+    function esc(text) {
+      return String(text || '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function formatText(text) {
+      const safe = esc(text || 'Not yet completed.');
+      return safe.replace(/\n/g, '<br>');
+    }
+
+    function selectedEnvironment() {
+      return [...document.querySelectorAll('input[name="env"]:checked')].map(el => el.value);
+    }
+
+    function showStatus(message, isError = false) {
+      statusMessage.textContent = message;
+      statusMessage.style.color = isError ? 'var(--danger)' : 'var(--success)';
+      window.setTimeout(() => {
+        if (statusMessage.textContent === message) statusMessage.textContent = '';
+      }, 3500);
+    }
+
+    function getFormData() {
+      const data = {};
+      form.querySelectorAll('input, textarea, select').forEach(el => {
+        if (el.type === 'checkbox') {
+          data[el.name + '_' + el.value] = el.checked;
+        } else {
+          data[el.id] = el.value;
+        }
+      });
+      return data;
+    }
+
+    function applyFormData(data) {
+      if (!data) return;
+      form.querySelectorAll('input, textarea, select').forEach(el => {
+        if (el.type === 'checkbox') {
+          el.checked = Boolean(data[el.name + '_' + el.value]);
+        } else if (Object.prototype.hasOwnProperty.call(data, el.id)) {
+          el.value = data[el.id];
+        }
+      });
+      updateProgress();
+    }
+
+    function saveProgress(silent = false) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(getFormData()));
+      if (!silent) showStatus('Progress saved in this browser.');
+    }
+
+    function loadProgress() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) {
+        showStatus('No saved work was found in this browser.', true);
+        return;
+      }
+      applyFormData(JSON.parse(saved));
+      showStatus('Saved work loaded.');
+    }
+
+    function updateProgress() {
+      const tracked = [...document.querySelectorAll('[data-track]')];
+      let completed = 0;
+      tracked.forEach(el => {
+        if (el.type === 'checkbox') {
+          if (el.checked) completed += 1;
+        } else if (el.value.trim() !== '') {
+          completed += 1;
+        }
+      });
+
+      // Checkbox groups should not make progress impossible; treat at least one environment choice as one item.
+      const checkboxCount = tracked.filter(el => el.type === 'checkbox').length;
+      const nonCheckboxCount = tracked.length - checkboxCount;
+      const checkedAny = selectedEnvironment().length > 0 ? 1 : 0;
+      const filledNonCheckbox = tracked.filter(el => el.type !== 'checkbox' && el.value.trim() !== '').length;
+      const total = nonCheckboxCount + 1;
+      const percent = Math.round(((filledNonCheckbox + checkedAny) / total) * 100);
+
+      document.getElementById('progressBar').style.width = percent + '%';
+      document.getElementById('progressText').textContent = percent + '%';
+    }
+
+    function section(title, body) {
+      return `<section class="summary-section"><h3>${esc(title)}</h3>${body}</section>`;
+    }
+
+    function bulletList(items) {
+      const filtered = items.filter(Boolean);
+      if (!filtered.length) return '<p>Not yet completed.</p>';
+      return `<ul class="summary-list">${filtered.map(item => `<li>${esc(item)}</li>`).join('')}</ul>`;
+    }
+
+    function generateSummary() {
+      const interests = [val('interest1'), val('interest2'), val('interest3')].filter(Boolean);
+      const values = [val('value1'), val('value2'), val('value3')].filter(Boolean);
+      const environment = selectedEnvironment();
+
+      const growthRows = [1,2,3].map(n => {
+        const skill = val('growthSkill' + n);
+        const why = val('growthWhy' + n);
+        const action = val('growthAction' + n);
+        if (!skill && !why && !action) return '';
+        return `<li><strong>${esc(skill || 'Growth area')}</strong><br>
+          Why it matters: ${formatText(why)}<br>
+          Action step: ${formatText(action)}</li>`;
+      }).filter(Boolean);
+
+      summaryContent.innerHTML = `
+        <div style="text-align:center;margin-bottom:18px;">
+          <h2 style="margin-bottom:4px;">${esc(val('studentName') || 'Student Name')}</h2>
+          <p class="muted" style="margin:0;">${esc(val('className'))}${val('dateCompleted') ? ' • ' + esc(val('dateCompleted')) : ''}</p>
+        </div>
+
+        ${section('About Me', `
+          <p><strong>Current career goal:</strong> ${formatText(val('careerGoal'))}</p>
+          <p>${formatText(val('startingThoughts'))}</p>
+        `)}
+
+        ${section('My Career Interests', `
+          <p><strong>Top interests:</strong> ${interests.length ? esc(interests.join(', ')) : 'Not yet completed.'}</p>
+          <p><strong>Interest code:</strong> ${esc(val('interestCode') || 'Not yet completed.')}</p>
+          <p><strong>Evidence from my life:</strong><br>${formatText(val('interestEvidence'))}</p>
+          <p><strong>My reaction:</strong><br>${formatText(val('interestReaction'))}</p>
+          <p><strong>Suggested careers:</strong><br>${formatText(val('interestCareers'))}</p>
+        `)}
+
+        ${section('My Skills', `
+          <p><strong>Technical skills:</strong><br>${formatText(val('technicalSkills'))}</p>
+          <p><strong>Soft skills:</strong><br>${formatText(val('softSkills'))}</p>
+          <p><strong>How I developed them:</strong><br>${formatText(val('skillSources'))}</p>
+          <p><strong>Skill I am most proud of:</strong><br>${formatText(val('skillPride'))}</p>
+          <p><strong>Suggested careers:</strong><br>${formatText(val('skillCareers'))}</p>
+        `)}
+
+        ${section('My Workplace Values', `
+          <p><strong>Top values:</strong> ${values.length ? esc(values.join(', ')) : 'Not yet completed.'}</p>
+          <p><strong>Why these values matter:</strong><br>${formatText(val('valuesWhy'))}</p>
+          <p><strong>When a workplace does not match my values:</strong><br>${formatText(val('valuesConflict'))}</p>
+        `)}
+
+        ${section('My Career Match', `
+          <p><strong>Career:</strong> ${formatText(val('careerTitle'))}</p>
+          <p><strong>Career description:</strong><br>${formatText(val('careerDescription'))}</p>
+          <p><strong>Education or training:</strong><br>${formatText(val('educationRequired'))}</p>
+          <p><strong>Salary and outlook:</strong><br>${formatText(val('salaryOutlook'))}</p>
+          <p><strong>Typical tasks:</strong><br>${formatText(val('careerTasks'))}</p>
+          <p><strong>Why it fits me:</strong><br>${formatText(val('careerFit'))}</p>
+          <p><strong>What excites me:</strong><br>${formatText(val('careerExcitement'))}</p>
+          <p><strong>Questions or concerns:</strong><br>${formatText(val('careerConcern'))}</p>
+          ${val('careerSource') ? `<p><strong>Source:</strong> ${esc(val('careerSource'))}</p>` : ''}
+        `)}
+
+        ${section('My Ideal Work Environment', `
+          <p><strong>Preferred conditions:</strong></p>
+          ${bulletList(environment)}
+          <p><strong>My explanation:</strong><br>${formatText(val('environmentExplain'))}</p>
+        `)}
+
+        ${section('My Growth Plan', `
+          ${growthRows.length ? `<ol>${growthRows.join('')}</ol>` : '<p>Not yet completed.</p>'}
+          <p><strong>SMART career goal:</strong><br>${formatText(val('smartGoal'))}</p>
+        `)}
+
+        ${section('Final Reflection', `
+          <p><strong>What I learned about myself:</strong><br>${formatText(val('learnedSelf'))}</p>
+          <p><strong>Most helpful assessment:</strong><br>${formatText(val('mostHelpful'))}</p>
+          <p><strong>Strengths that will help me succeed:</strong><br>${formatText(val('successStrengths'))}</p>
+          <p><strong>My next step:</strong><br>${formatText(val('futureExploration'))}</p>
+        `)}
+      `;
+
+      saveProgress(true);
+      showStatus('Summary generated. Review it before downloading.');
+      summaryContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function downloadPDF() {
+      generateSummary();
+      document.title = `${val('studentName') || 'Student'} - Career Compass Profile`;
+      window.print();
+    }
+
+    function resetActivity() {
+      const confirmed = window.confirm('This will erase all answers and saved progress in this browser. Continue?');
+      if (!confirmed) return;
+      form.reset();
+      localStorage.removeItem(STORAGE_KEY);
+      summaryContent.innerHTML = '<p class="muted">Your summary will appear here after you select <strong>Generate Summary</strong>.</p>';
+      updateProgress();
+      showStatus('Activity reset.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('generateBtn').addEventListener('click', generateSummary);
+    document.getElementById('pdfBtn').addEventListener('click', downloadPDF);
+    document.getElementById('saveBtn').addEventListener('click', () => saveProgress(false));
+    document.getElementById('loadBtn').addEventListener('click', loadProgress);
+    document.getElementById('resetBtn').addEventListener('click', resetActivity);
+
+    form.addEventListener('input', () => {
+      updateProgress();
+      saveProgress(true);
+    });
+    form.addEventListener('change', () => {
+      updateProgress();
+      saveProgress(true);
+    });
+
+    // Auto-load prior work and prefill today's date when blank.
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { applyFormData(JSON.parse(saved)); } catch (e) {}
+      }
+      if (!val('dateCompleted')) {
+        document.getElementById('dateCompleted').value = new Date().toLocaleDateString('en-US', {
+          year: 'numeric', month: 'long', day: 'numeric'
+        });
+      }
+      updateProgress();
+    });
+
+    // Highlight current section in sidebar.
+    const observedSections = [...document.querySelectorAll('main > section, form > section')];
+    const navLinks = [...document.querySelectorAll('.nav-link')];
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id));
+        }
+      });
+    }, { rootMargin: '-25% 0px -65% 0px', threshold: 0 });
+    observedSections.forEach(section => observer.observe(section));
+  </script>
+</body>
+</html>
